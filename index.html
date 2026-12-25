@@ -9077,7 +9077,16 @@ const MAP_MODES={
       {name:'CAWM Ancient World',
        url:'https://cawm.lib.uiowa.edu/tiles/{z}/{x}/{y}.png',
        options:{maxZoom:10,minZoom:2,
-         attribution:'Ancient map: <a href="https://cawm.lib.uiowa.edu" target="_blank">Consortium of Ancient World Mappers</a>, Univ. of Iowa, CC BY 4.0'}}
+         attribution:'Ancient map: <a href="https://cawm.lib.uiowa.edu" target="_blank">Consortium of Ancient World Mappers</a>, Univ. of Iowa, CC BY 4.0'}},
+      // Backups, used automatically if the Iowa tile server doesn't answer
+      // (it has gone down before, leaving only the town labels on screen).
+      {name:'DARE (Digital Atlas of the Roman Empire)',
+       url:'https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png',
+       options:{maxZoom:10,minZoom:2,
+         attribution:'Ancient map: <a href="https://imperium.ahlfeldt.se/" target="_blank">Digital Atlas of the Roman Empire</a>, Johan Åhlfeldt, Univ. of Gothenburg, CC BY 4.0'}},
+      {name:'Esri World Shaded Relief',
+       url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
+       options:{maxZoom:10,minZoom:2,attribution:'Relief: &copy; Esri'}}
     ]
   }
 };
@@ -9111,13 +9120,15 @@ function tryNextTileProvider(){
   }
   successfulTileCount=0;
   if(activeTileLayer){ gmap.removeLayer(activeTileLayer); }
-  activeTileLayer=L.tileLayer(provider.url, provider.options);
-  activeTileLayer.on('tileload',()=>{ successfulTileCount++; });
-  activeTileLayer.on('tileerror',()=>{
-    if(successfulTileCount===0){
-      providerIndex++;
-      setTimeout(tryNextTileProvider,50);
-    }
+  const layer=L.tileLayer(provider.url, provider.options);
+  activeTileLayer=layer;
+  let gaveUp=false;   // every tile on screen fails at once when a server is down: advance only once
+  layer.on('tileload',()=>{ successfulTileCount++; });
+  layer.on('tileerror',()=>{
+    if(gaveUp || layer!==activeTileLayer || successfulTileCount>0) return;
+    gaveUp=true;
+    providerIndex++;
+    setTimeout(tryNextTileProvider,50);
   });
   activeTileLayer.addTo(gmap);
   // Make sure city markers stay on top of tiles
