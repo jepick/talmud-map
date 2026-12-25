@@ -84,7 +84,7 @@ Built as a single self-contained HTML file with no build step or server required
 - **Map:** [Leaflet.js](https://leafletjs.com/) 1.9.4
 - **Tiles:** Esri World Street Map (English labels, no API key required), with automatic fallback to CARTO Voyager and OpenStreetMap
 - **Fonts:** Noto Serif Hebrew (Google Fonts)
-- **No backend, no database, no tracking**
+- **Uses Google Analytics to count visits (pages viewed, approximate location, device). No accounts, no ads, and no personal information is collected by the site itself.**
 
 ---
 
