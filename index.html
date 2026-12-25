@@ -9089,6 +9089,14 @@ function tryNextTileProvider(){
     setTimeout(tryNextTileProvider,50);
   });
   activeTileLayer.addTo(gmap);
+  // A server that neither answers nor errors leaves the map blank for the browser's full
+  // timeout (~17 s). If nothing has loaded after 4 s, move on to the next background.
+  setTimeout(()=>{
+    if(gaveUp || layer!==activeTileLayer || successfulTileCount>0) return;
+    gaveUp=true;
+    providerIndex++;
+    tryNextTileProvider();
+  },4000);
   // Make sure city markers stay on top of tiles
   updateCityMarkerVisibility();
   console.log('Map mode: '+currentMapMode+' — provider: '+provider.name);
